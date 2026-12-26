@@ -1,0 +1,569 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Gemini / Antigravity Provider Settings</title>
+  <style>
+    body {
+      padding: 24px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-text4);
+      margin: 0 0 20px;
+    }
+    .section {
+      margin-bottom: 16px;
+    }
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text3);
+      margin-bottom: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-label {
+      font-size: 11px;
+      color: var(--color-text2);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .field-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .field-row input, .field-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    input, select {
+      padding: 6px 8px;
+      border: 1px solid var(--color-input-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-input-bg);
+      color: var(--color-text3);
+      font-size: 13px;
+      font-family: var(--font-family);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--color-focus-border);
+    }
+    .btn {
+      padding: 5px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg3);
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--color-text3);
+      white-space: nowrap;
+      font-family: var(--font-family);
+    }
+    .btn:hover { background: var(--color-item-hover); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn.btn-accent {
+      background: var(--color-accent);
+      color: #fff;
+      border-color: var(--color-accent);
+    }
+    .btn.btn-accent:hover {
+      background: var(--color-accent);
+      filter: brightness(1.15);
+    }
+    .btn-danger {
+      color: var(--color-red-fg);
+      border-color: var(--color-red-fg);
+    }
+    .btn-danger:hover { background: var(--color-red-bg); }
+    .status {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: var(--color-green-bg);
+      color: var(--color-green-fg);
+    }
+    .status.error {
+      display: block;
+      background: var(--color-red-bg);
+      color: var(--color-red-fg);
+    }
+    .status.info {
+      display: block;
+      background: var(--color-bg3);
+      color: var(--color-text3);
+    }
+    .auth-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .auth-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .auth-dot.on { background: var(--color-green-fg); }
+    .auth-dot.off { background: var(--color-text2); }
+    .auth-dot.err { background: var(--color-red-fg); }
+    .auth-text {
+      font-size: 12px;
+      flex: 1;
+    }
+    .auth-meta {
+      font-size: 11px;
+      color: var(--color-text2);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 16px 0;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--color-text2);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Gemini / Antigravity</h1>
+
+  <!-- Auth -->
+  <div class="section">
+    <div class="section-label">Google AI Pro / Ultra</div>
+    <div id="authDisconnected">
+      <div class="auth-row" style="margin-bottom:8px">
+        <span class="auth-dot off"></span>
+        <span class="auth-text" style="color:var(--color-text2)">Not connected</span>
+      </div>
+      <button class="btn btn-accent" id="loginBtn" style="width:100%">Log in with Google</button>
+      <div id="codeSection" class="hidden" style="margin-top:10px">
+        <div class="field">
+          <span class="field-label">Code from the Antigravity page</span>
+          <div class="field-row">
+            <input type="text" id="authCode" placeholder="Paste code or full antigravity.google URL">
+            <button class="btn btn-accent" id="submitCode">Submit</button>
+            <button class="btn" id="cancelCode">Cancel</button>
+          </div>
+          <div class="hint">Sign in with your Google AI Pro / Ultra account in the browser, then copy the code shown on <code>antigravity.google/oauth-callback</code> (or the full URL) and paste it here.</div>
+        </div>
+      </div>
+    </div>
+    <div id="authConnected" class="hidden">
+      <div class="auth-row">
+        <span class="auth-dot on"></span>
+        <span class="auth-text" style="color:var(--color-green-fg);font-weight:500">Connected</span>
+        <button class="btn" id="refreshModelsBtn">Refresh models</button>
+        <button class="btn btn-danger" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+    <div class="auth-meta" id="cliMeta"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Model -->
+  <div class="section">
+    <div class="section-label">Model</div>
+    <select id="modelId" style="width:100%"></select>
+    <div id="customModelRow" class="field-row hidden" style="margin-top:8px">
+      <input type="text" id="customModelId" placeholder="e.g. gemini-4-neon">
+      <button class="btn" id="saveCustomModel">Save</button>
+    </div>
+    <div class="hint">Available models are loaded automatically from your Google AI Pro / Antigravity account after sign-in.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Thinking level -->
+  <div class="section">
+    <div class="section-label">Thinking Level</div>
+    <select id="thinkingLevel" style="width:100%">
+      <option value="">Default (model decides)</option>
+    </select>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CLI Binary Path -->
+  <div class="section">
+    <div class="section-label">Antigravity CLI Path (optional)</div>
+    <div class="field-row">
+      <input type="text" id="binaryPath" placeholder="Auto-detect agy in PATH / ~/.local/bin/agy">
+      <button class="btn" id="saveBinaryPath">Save</button>
+    </div>
+    <div class="hint">Requires Google's official Antigravity CLI (<code>agy</code>). Install from <code>antigravity.google/docs/getting-started</code> if not already installed.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Display options -->
+  <div class="section">
+    <div class="section-label">Display</div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px">
+      <input type="checkbox" id="hideThinking">
+      <span style="font-size:13px;color:var(--color-text3)">Hide thinking messages</span>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="hideIntermediateSteps">
+      <span style="font-size:13px;color:var(--color-text3)">Hide intermediate steps (show only final answer)</span>
+    </label>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    const KEYS = {
+      binaryPath: 'plugin.gemini-provider.binary-path',
+      signedIn: 'plugin.gemini-provider.signed-in',
+      modelsCache: 'plugin.gemini-provider.models-cache',
+      modelId: 'plugin.gemini-provider.model-id',
+      thinkingLevel: 'plugin.gemini-provider.thinking-level',
+      hideThinking: 'plugin.gemini-provider.hide-thinking',
+      hideIntermediateSteps: 'plugin.gemini-provider.hide-intermediate-steps',
+    };
+
+    const FALLBACK_MODELS = [
+      { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', thinkingLevels: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }] },
+      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', thinkingLevels: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }] },
+      { id: 'gemini-4-argon', name: 'Gemini 4 Argon', thinkingLevels: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }] },
+      { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', thinkingLevels: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }] },
+      { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', thinkingLevels: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }] },
+    ];
+
+    let _models = [];
+    let _savedModelId = '';
+    let _savedThinkingLevel = '';
+
+    // ── Status ──
+
+    function showStatus(msg, type) {
+      const el = $('#status');
+      el.textContent = msg;
+      el.className = 'status ' + type;
+      if (type === 'success') {
+        setTimeout(() => { el.className = 'status'; }, 3000);
+      }
+    }
+
+    // ── Config helpers ──
+
+    async function saveValue(name, value) {
+      try {
+        await window.agentwfy.runSql({
+          target: 'agent',
+          sql: 'UPDATE config SET value = ? WHERE name = ?',
+          params: [String(value), name],
+        });
+        return true;
+      } catch (e) {
+        showStatus('Error: ' + e.message, 'error');
+        return false;
+      }
+    }
+
+    async function clearValue(name) {
+      await window.agentwfy.runSql({
+        target: 'agent',
+        sql: 'UPDATE config SET value = NULL WHERE name = ?',
+        params: [name],
+      });
+    }
+
+    // ── Model & Thinking dropdown rendering ──
+
+    function renderModelOptions() {
+      const list = _models.length > 0 ? _models : FALLBACK_MODELS;
+      const select = $('#modelId');
+      select.innerHTML = '';
+
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = 'Account default';
+      select.appendChild(defOpt);
+
+      for (const m of list) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.isDefault ? `${m.name} (default)` : m.name;
+        select.appendChild(opt);
+      }
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__custom__';
+      customOpt.textContent = 'Custom model ID…';
+      select.appendChild(customOpt);
+
+      if (!_savedModelId) {
+        select.value = '';
+        $('#customModelRow').classList.add('hidden');
+      } else if (list.some(m => m.id === _savedModelId)) {
+        select.value = _savedModelId;
+        $('#customModelRow').classList.add('hidden');
+      } else {
+        select.value = '__custom__';
+        $('#customModelId').value = _savedModelId;
+        $('#customModelRow').classList.remove('hidden');
+      }
+
+      renderThinkingOptions();
+    }
+
+    function renderThinkingOptions() {
+      const list = _models.length > 0 ? _models : FALLBACK_MODELS;
+      const activeId = $('#modelId').value === '__custom__' ? _savedModelId : $('#modelId').value;
+      const model = list.find(m => m.id === activeId) || list.find(m => m.isDefault) || list[0];
+      const levels = (model && Array.isArray(model.thinkingLevels) && model.thinkingLevels.length > 0)
+        ? model.thinkingLevels
+        : [
+            { value: 'low', name: 'Low' },
+            { value: 'medium', name: 'Medium' },
+            { value: 'high', name: 'High' },
+          ];
+
+      const select = $('#thinkingLevel');
+      select.innerHTML = '';
+
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = 'Default (model decides)';
+      select.appendChild(defOpt);
+
+      for (const lv of levels) {
+        const opt = document.createElement('option');
+        opt.value = lv.value;
+        opt.textContent = lv.name || lv.value;
+        select.appendChild(opt);
+      }
+
+      if (_savedThinkingLevel && levels.some(l => l.value === _savedThinkingLevel)) {
+        select.value = _savedThinkingLevel;
+      } else {
+        select.value = '';
+      }
+    }
+
+    // ── Status & Auth UI ──
+
+    async function refreshStatusUI() {
+      try {
+        const st = await window.agentwfy.geminiProviderStatus();
+        if (st.binaryError) {
+          $('#cliMeta').textContent = st.binaryError;
+        } else if (st.binaryPath) {
+          $('#cliMeta').textContent = `Antigravity CLI: ${st.binaryPath}${st.version ? ' (v' + st.version + ')' : ''}`;
+        } else {
+          $('#cliMeta').textContent = 'Antigravity CLI (`agy`) not detected. Install it or set Binary Path below.';
+        }
+
+        if (Array.isArray(st.models) && st.models.length > 0) {
+          _models = st.models;
+        }
+        renderModelOptions();
+
+        if (st.signedIn) {
+          $('#authDisconnected').classList.add('hidden');
+          $('#authConnected').classList.remove('hidden');
+          $('#codeSection').classList.add('hidden');
+        } else {
+          $('#authDisconnected').classList.remove('hidden');
+          $('#authConnected').classList.add('hidden');
+          if (!st.loginInProgress) {
+            $('#codeSection').classList.add('hidden');
+          }
+        }
+      } catch (e) {
+        showStatus('Failed to check Antigravity status: ' + e.message, 'error');
+      }
+    }
+
+    // ── OAuth login via `agy acp --login` ──
+
+    $('#loginBtn').addEventListener('click', async () => {
+      const btn = $('#loginBtn');
+      btn.disabled = true;
+      showStatus('Starting Google sign-in via Antigravity CLI...', 'info');
+      try {
+        const res = await window.agentwfy.geminiProviderStartLogin();
+        await window.agentwfy.openExternal({ url: res.authUrl });
+        $('#codeSection').classList.remove('hidden');
+        $('#authCode').value = '';
+        $('#authCode').focus();
+        showStatus('Sign in in your browser, then paste the code from the Antigravity page below.', 'info');
+      } catch (e) {
+        showStatus('Sign-in start failed: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#submitCode').addEventListener('click', async () => {
+      const code = ($('#authCode').value || '').trim();
+      if (!code) {
+        showStatus('Paste the authorization code from the Antigravity page.', 'error');
+        return;
+      }
+      const btn = $('#submitCode');
+      btn.disabled = true;
+      showStatus('Completing sign-in and loading available models...', 'info');
+      try {
+        const res = await window.agentwfy.geminiProviderSubmitLoginCode({ code });
+        if (Array.isArray(res.models) && res.models.length > 0) {
+          _models = res.models;
+        }
+        if (!_savedModelId && res.defaultModel) {
+          _savedModelId = res.defaultModel;
+        }
+        $('#authCode').value = '';
+        showStatus('Signed in with Google successfully', 'success');
+        await refreshStatusUI();
+      } catch (e) {
+        showStatus('Login error: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#cancelCode').addEventListener('click', async () => {
+      try { await window.agentwfy.geminiProviderCancelLogin(); } catch {}
+      $('#codeSection').classList.add('hidden');
+      $('#authCode').value = '';
+      showStatus('Sign-in cancelled', 'info');
+    });
+
+    $('#refreshModelsBtn').addEventListener('click', async () => {
+      const btn = $('#refreshModelsBtn');
+      btn.disabled = true;
+      showStatus('Refreshing models from your Google account...', 'info');
+      try {
+        const res = await window.agentwfy.geminiProviderRefreshModels();
+        if (Array.isArray(res.models)) _models = res.models;
+        renderModelOptions();
+        showStatus(`Loaded ${_models.length} model(s)`, 'success');
+      } catch (e) {
+        showStatus('Refresh failed: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click', async () => {
+      const btn = $('#logoutBtn');
+      btn.disabled = true;
+      showStatus('Signing out...', 'info');
+      try {
+        await window.agentwfy.geminiProviderLogout();
+        _models = [];
+        showStatus('Signed out of Google', 'success');
+        await refreshStatusUI();
+      } catch (e) {
+        showStatus('Sign-out error: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ── Config fields ──
+
+    $('#modelId').addEventListener('change', async () => {
+      const val = $('#modelId').value;
+      if (val === '__custom__') {
+        $('#customModelRow').classList.remove('hidden');
+        $('#customModelId').focus();
+        return;
+      }
+      $('#customModelRow').classList.add('hidden');
+      _savedModelId = val;
+      renderThinkingOptions();
+      if (await saveValue(KEYS.modelId, val)) showStatus('Saved', 'success');
+    });
+
+    $('#saveCustomModel').addEventListener('click', async () => {
+      const val = ($('#customModelId').value || '').trim();
+      if (!val) {
+        showStatus('Enter a model ID', 'error');
+        return;
+      }
+      _savedModelId = val;
+      renderThinkingOptions();
+      if (await saveValue(KEYS.modelId, val)) showStatus('Saved', 'success');
+    });
+
+    $('#thinkingLevel').addEventListener('change', async () => {
+      _savedThinkingLevel = $('#thinkingLevel').value;
+      if (await saveValue(KEYS.thinkingLevel, _savedThinkingLevel)) showStatus('Saved', 'success');
+    });
+
+    $('#saveBinaryPath').addEventListener('click', async () => {
+      const val = ($('#binaryPath').value || '').trim();
+      if (!val) {
+        await clearValue(KEYS.binaryPath);
+        showStatus('Cleared (auto-detecting agy)', 'success');
+      } else if (await saveValue(KEYS.binaryPath, val)) {
+        showStatus('Saved', 'success');
+      }
+      await refreshStatusUI();
+    });
+
+    $('#hideThinking').addEventListener('change', async () => {
+      if (await saveValue(KEYS.hideThinking, $('#hideThinking').checked)) showStatus('Saved', 'success');
+    });
+
+    $('#hideIntermediateSteps').addEventListener('change', async () => {
+      if (await saveValue(KEYS.hideIntermediateSteps, $('#hideIntermediateSteps').checked)) showStatus('Saved', 'success');
+    });
+
+    // ── Load ──
+
+    async function loadConfig() {
+      try {
+        const rows = await window.agentwfy.runSql({
+          target: 'agent',
+          sql: "SELECT name, value FROM config WHERE name LIKE 'plugin.gemini-provider.%'",
+        });
+        for (const row of rows) {
+          if (row.value === null) continue;
+          const val = row.value;
+          if (row.name === KEYS.modelId) _savedModelId = val;
+          else if (row.name === KEYS.thinkingLevel) _savedThinkingLevel = val;
+          else if (row.name === KEYS.binaryPath) $('#binaryPath').value = val;
+          else if (row.name === KEYS.hideThinking) $('#hideThinking').checked = val === 'true';
+          else if (row.name === KEYS.hideIntermediateSteps) $('#hideIntermediateSteps').checked = val === 'true';
+          else if (row.name === KEYS.modelsCache) {
+            try {
+              const parsed = JSON.parse(val);
+              if (Array.isArray(parsed.models)) _models = parsed.models;
+            } catch {}
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load config', e);
+      }
+      await refreshStatusUI();
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
