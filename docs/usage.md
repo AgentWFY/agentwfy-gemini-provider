@@ -26,5 +26,6 @@ No Google Cloud Project ID or API key is required for personal Google AI Pro / U
 ## How it works
 
 - Runs `agy acp` over JSON-RPC stdio with an isolated `GEMINI_HOME` inside the plugin's assets directory so credentials stay separate from your terminal or IDE.
+- Relays Cloud Code API requests (`--cloud_code_endpoint`) through a local HTTP/2 keepalive proxy (sending HTTP/2 `PING` frames every 15s while streaming and closing idle sessions after 30s) so long thinking pauses don't get reset by 60s TUN/VPN idle timeouts.
 - Bridges AgentWFY's `execJs` tool to `agy acp` via an internal stdio MCP server backed by a local HTTP bridge.
 - Appends AgentWFY's system prompt via Antigravity's native `_meta.antigravity.systemPrompt.append` extension and resumes ACP sessions across restarts.

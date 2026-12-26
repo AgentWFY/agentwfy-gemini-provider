@@ -1,6 +1,6 @@
 {
   "name": "agentwfy-plugin-gemini-provider",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "Gemini / Antigravity (Google AI Pro) Provider",
   "description": "Provider for Google AI Pro / Ultra subscriptions via Google's Antigravity CLI (ACP) with Google sign-in, live model discovery, streaming, thinking, and execJs MCP bridge",
   "type": "module",
